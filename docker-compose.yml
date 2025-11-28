@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  react-native-dev:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+      args:
+        PROJECT_NAME: ${PROJECT_NAME:-MyReactNativeApp}
+        NODE_VERSION: ${NODE_VERSION:-20.18.0-bookworm}
+        PNPM_VERSION: ${PNPM_VERSION:-9.12.3}
+        RN_CLI_VERSION: ${RN_CLI_VERSION:-14.1.0}
+    container_name: ${PROJECT_NAME:-rn-app}-dev
+    ports:
+      - "${METRO_PORT:-8081}:8081"
+      - "${DEV_SERVER_PORT:-3000}:3000"
+    volumes:
+      - .:/workspace/${PROJECT_NAME:-MyReactNativeApp}
+      - /workspace/${PROJECT_NAME:-MyReactNativeApp}/node_modules
+      - pnpm-store:/home/developer/.local/share/pnpm
+    environment:
+      - NODE_ENV=development
+      - REACT_NATIVE_PACKAGER_HOSTNAME=0.0.0.0
+      - PROJECT_NAME=${PROJECT_NAME:-MyReactNativeApp}
+    stdin_open: true
+    tty: true
+    networks:
+      - rn-network
+
+volumes:
+  pnpm-store:
+
+networks:
+  rn-network:
+    driver: bridge
